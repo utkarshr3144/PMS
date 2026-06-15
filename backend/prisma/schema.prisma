@@ -20,10 +20,163 @@ enum Role {
 }
 
 enum UserStatus {
-  
+  ACTIVE
+  INACTIVE
 }
-
 
 model User {
-
+  id            String        @id           @default(cuid())
+  name          String
+  username      String        @unique
+  passwordHash  String
+  role          Role          @default(CASHIER)
+  status        UserStatus    @default(ACTIVE)
+  contact       String?
+  lastlogin     DateTime?
+  storeId       String
+  store         Store         @relation(fields: [storeId], references: [id])
+  invoices      Invoice[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }
+
+model Store {
+  id            String        @id            @default(cuid())
+  name          String
+  address       String
+  gstin         String
+  contactInfo   String?
+  users         User[]
+  inventory     Inventory[]
+  invoices      Invoice[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Product {
+  id              String        @id             @default(cuid())
+  productName     String
+  brandName       String
+  saltComposition String
+  hsnCode         String
+  requiresPresc   Boolean       @default(false)
+  category        String
+  grnItems        GRNItem[]
+  inventory       Inventory[] 
+  batches         Batch[]
+  invoiceItems    InvoiceItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Batch {
+  id              String        @id             @default(cuid())
+  productId       String    
+  product         Product       @relation(fields: [productId], references: [id])
+  batchNumber     String
+  grnItems        GRNItem[]
+  manufactureDate DateTime?
+  expiryDate      DateTime
+  mrp             Float
+  purchasePrice   Float
+  gstPercent      Float
+  stockQty        Int
+  inventory       Inventory[]
+  invoiceItems    InvoiceItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Inventory {
+  id              String        @id            @default(cuid())
+  storeId         String
+  store           Store         @relation(fields: [storeId], references: [id])
+  productId       String      
+  product         Product       @relation(fields: [productId], references: [id])
+  batchId         String
+  batch           Batch         @relation(fields: [batchId], references: [id])
+  quantityAvailable   Int
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Supplier {
+  id             String          @id       @default(cuid())
+  name           String
+  gstin          String
+  address        String
+  contact        String?
+  creditDays     Int?
+  outStandingBalance  Float   @default(0)
+  grns           GRN[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt 
+}
+
+model GRN {
+  id             String       @id   @default(cuid())
+  supplierId     String
+  supplier       Supplier     @relation(fields: [supplierId], references: [id])
+  grnDate        DateTime     @default(now())
+  totalValue     Float
+  items          GRNItem[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model GRNItem {
+  id            String        @id    @default(cuid())
+  grnId         String
+  grn           GRN       @relation(fields: [grnId], references: [id])
+  productId     String
+  product       Product   @relation(fields: [productId], references: [id])
+  batchId       String
+  batch         Batch     @relation(fields: [batchId], references: [id])
+  quantity      Int
+  purchasePrice Float 
+}
+
+model Invoice {
+  id            String    @id       @default(cuid())
+  storeId         String
+  store           Store    @relation(fields: [storeId], references: [id])
+
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+
+  invoiceDate     DateTime @default(now())
+
+  totalAmount     Float
+  taxAmount       Float
+  discountAmount  Float
+
+  paymentMode     String
+
+  status          String
+
+  items           InvoiceItem[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model InvoiceItem {
+  id          String   @id @default(cuid())
+
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id])
+
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+
+  batchId     String
+  batch       Batch    @relation(fields: [batchId], references: [id])
+
+  quantity    Int
+
+  price       Float
+  tax         Float
+
+  lineTotal   Float
+}
+
