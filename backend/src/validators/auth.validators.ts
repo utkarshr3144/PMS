@@ -12,7 +12,7 @@ export const signupSchema = z.object({
 });
 
 export const signinSchema = z.object({
-    email: z.string().email(),
+    username: z.string(),
     password: z.string()
 });
 
