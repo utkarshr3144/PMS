@@ -55,7 +55,7 @@ model Store {
 
 model Product {
   id              String        @id             @default(cuid())
-  productName     String
+  productName     String        @unique
   brandName       String
   saltComposition String
   hsnCode         String

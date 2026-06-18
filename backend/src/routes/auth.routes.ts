@@ -10,7 +10,7 @@ router.post("/signup", signup);
 router.post("/login", login);
 router.get("/me", authMiddleware, me);
 router.post("/logout", logout);
-router.
+
 
 
 
