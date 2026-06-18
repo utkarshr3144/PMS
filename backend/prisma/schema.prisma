@@ -103,7 +103,7 @@ model Inventory {
 model Supplier {
   id             String          @id       @default(cuid())
   name           String
-  gstin          String
+  gstin          String          @unique
   address        String
   contact        String?
   creditDays     Int?
