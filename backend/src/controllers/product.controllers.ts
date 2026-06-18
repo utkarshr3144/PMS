@@ -1,5 +1,5 @@
 import type { Request, Response } from "express"
-import { productSchema } from "../validators/products.validators";
+import { productSchema, updateProductSchema } from "../validators/products.validators";
 import { prisma } from "../lib/prisma.ts";
 
 
@@ -85,5 +85,44 @@ export const getProductbyId = async(req: Request, res: Response) => {
 
 
 
+}
+
+export const updateProduct = async(req: Request, res: Response) => {
+
+    const { id } = req.params;
+    
+
+    const parsed = updateProductSchema.safeParse(req.body);
+    if(!parsed.success) {
+        return res.status(400).json({
+            message: "Invalid Input"
+        })
+    }
+    try {
+        const existingProduct = await prisma.product.findUnique({
+            where: {
+                id: id as string
+            }
+        })
+        if (!existingProduct) {
+            return res.status(404).json({
+                message: "Product not found"
+            })
+        }
+
+        const UpdatedProduct = await prisma.product.update({
+            where: {
+                id: id as string
+            },
+            data: parsed.data
+        })
+        return res.status(200).json({
+            UpdatedProduct
+        })
+    } catch (error) {
+        res.status(500).json({
+            message: "Server Error", error
+        })
+    }
 }
 

@@ -9,3 +9,4 @@ export const productSchema = z.object({
     category: z.string().min(1)
 });
 
+export const updateProductSchema = productSchema.partial();
