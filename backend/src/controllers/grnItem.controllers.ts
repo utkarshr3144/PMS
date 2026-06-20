@@ -9,7 +9,6 @@ export const createGrnItem = async(req: Request,res: Response) => {
             message: "Invalid Input"
         })
     }
-
     try {
         const { grnId, productId, batchId, quantity, purchasePrice } = parsed.data;
 
@@ -43,7 +42,10 @@ export const createGrnItem = async(req: Request,res: Response) => {
                 message: "Batch not found"
             })
         };
-        const newGrnItem = await prisma.gRNItem.create({
+        const newGrnItem = await prisma.$transaction(async(tx) => {
+
+            const grnItem = await tx.gRNItem.create({
+
             data: {
                 grnId,
                 productId,
@@ -52,6 +54,40 @@ export const createGrnItem = async(req: Request,res: Response) => {
                 purchasePrice
             }
         });
+
+        await tx.batch.update({
+            where: {
+                id: batchId
+            },
+            data: {
+                stockQty: {
+                    increment: quantity
+                }
+            }
+        })
+        await tx.gRN.update({
+            where: {
+                id: grnId,
+            },
+            data: {
+                totalValue: {
+                    increment: quantity * purchasePrice
+                }
+            }
+        });
+        await tx.supplier.update({
+            where: {
+                id: existingGrn.supplierId
+            }, 
+            data: {
+                outStandingBalance: {
+                    increment: quantity * purchasePrice
+                }
+            }
+        });
+            return grnItem;
+        })
+        
         return res.status(201).json({
             message: "New GRN item created successfully",
             newGrnItem
