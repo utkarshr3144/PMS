@@ -4,6 +4,7 @@ import productRoutes from "../backend/src/routes/product.routes.ts";
 import supplierRoutes from "../backend/src/routes/suppliers.routes.ts";
 import batchRoutes from "../backend/src/routes/batch.routes.ts";
 import grnRoutes from "../backend/src/routes/GRN.routes.ts";
+import grnItemRoutes from "../backend/src/routes/grnItem.routes.ts";
 import cookieParser from "cookie-parser";
 
 
@@ -18,6 +19,8 @@ app.use("/api/products", productRoutes);
 app.use("/api/supplier", supplierRoutes);
 app.use("/api/batch", batchRoutes);
 app.use("/api/grn", grnRoutes);
+app.use("/api/grnItem", grnItemRoutes);
+
 
 
 
