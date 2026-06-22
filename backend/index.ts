@@ -9,6 +9,7 @@ import invoiceRoutes from "../backend/src/routes/invoice.routes.ts";
 import invoiceItemRoutes from "../backend/src/routes/invoiceItem.routes.ts";
 import inventoryRoutes from "../backend/src/routes/inventory.routes.ts";
 import dashboardRouter from "../backend/src/routes/dashboard.routes.ts";
+import reportRouter from "../backend/src/routes/reports.routes.ts";
 
 import cookieParser from "cookie-parser";
 
@@ -29,6 +30,7 @@ app.use("/api/invoice", invoiceRoutes);
 app.use("/api/invoiceItem", invoiceItemRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/reports", reportRouter);
 
 
 
